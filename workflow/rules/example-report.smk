@@ -1,10 +1,10 @@
 rule copy_example_figures:
     input:
         figs=[
-            f"figures/{dataset}/performance.png",
-            f"figures/{dataset}/feature_importance.png",
-            f"figures/{dataset}/benchmarks.png",
-            f"figures/{dataset}/roc_curves.png",
+            "figures/{}/performance.png".format(dataset),
+            "figures/{}/feature_importance.png".format(dataset),
+            "figures/{}/benchmarks.png".format(dataset),
+            "figures/{}/roc_curves.png".format(dataset),
             expand(
                 "figures/{dataset}/hp_performance_{method}.png",
                 method=ml_methods,

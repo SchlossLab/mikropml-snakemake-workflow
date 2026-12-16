@@ -2,7 +2,7 @@ rule preprocess_data:
     input:
         csv=config["dataset_csv"],
     output:
-        rds=f"data/processed/{dataset}_preproc.Rds",
+        rds="data/processed/{}_preproc.Rds".format(dataset),
     log:
         "log/preprocess_data.txt",
     benchmark:
