@@ -27,10 +27,10 @@ rule combine_hp_performance:
         "log/{dataset}/combine_hp_perf_{method}.txt",
     benchmark:
         "benchmarks/{dataset}/combine_hp_perf_{method}.txt"
-    resources:
-        mem_mb=MEM_PER_GB * 16,
     conda:
         "../envs/mikropml.yml"
+    resources:
+        mem_mb=MEM_PER_GB * 16,
     script:
         "../scripts/combine_hp_perf.R"
 

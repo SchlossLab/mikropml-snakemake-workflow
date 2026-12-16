@@ -25,12 +25,12 @@ if find_feature_importance:
                 "figures/{dataset}/feature_importance.png",
                 category="Feature Importance",
             ),
-        params:
-            top_n=5,
         log:
             "log/{dataset}/plot_feature_importance.txt",
         conda:
             "../envs/mikropml.yml"
+        params:
+            top_n=5,
         script:
             "../scripts/plot_feature_importance.R"
 
@@ -107,7 +107,7 @@ rule write_graphviz:
         smk_path=smk_path,
     shell:
         """
-        snakemake {params.smk_path} --{wildcards.cmd} --configfile {params.config_path} 2> {log} > {output.dot}
+        snakemake {params.smk_path} --{wildcards.cmd} --configfile {params.config_path} 2>{log} >{output.dot}
         """
 
 
@@ -122,7 +122,7 @@ rule dot_to_png:
         "../envs/graphviz.yml"
     shell:
         """
-        cat {input.dot} | dot -T png 2> {log} > {output.png}
+        cat {input.dot} | dot -T png 2>{log} >{output.png}
         """
 
 
