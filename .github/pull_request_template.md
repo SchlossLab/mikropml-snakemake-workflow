@@ -1,9 +1,11 @@
 ## Issues
-- Resolves # .
+
+<!-- List issues resolved by this PR like this;
+- resolves #X
+-->
 
 ## Change(s) made
--
--
+
 
 ## Checklist
 
