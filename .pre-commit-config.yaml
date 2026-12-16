@@ -1,0 +1,13 @@
+repos:
+  - repo: https://github.com/snakemake/snakefmt
+    rev: v0.6.0
+    hooks:
+      - id: snakefmt
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.7
+    hooks:
+      - id: ruff-format
+  - repo: https://github.com/posit-dev/air-pre-commit
+    rev: 0.13.0
+    hooks:
+      - id: air-format

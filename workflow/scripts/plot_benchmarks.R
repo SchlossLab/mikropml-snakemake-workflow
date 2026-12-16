@@ -1,7 +1,8 @@
 schtools::log_snakemake()
 library(tidyverse)
 
-dat <- read_csv(snakemake@input[["csv"]],
+dat <- read_csv(
+  snakemake@input[["csv"]],
   col_types = cols(
     s = col_double(),
     `h:m:s` = col_time(format = "%H:%M:%S"),
