@@ -12,42 +12,35 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.ref }}
-      - uses: mamba-org/setup-micromamba@v2
+      - uses: actions/setup-python@v6
         with:
-          environment-file: workflow/envs/github-actions.yml
-          cache-environment: true
+          python-version: "3.11"
       - name: git config
         run: |
           git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
 
-      - name: Style R code
-        shell: bash -el {0}
-        run: |
-          R -e 'usethis::use_tidy_style()'
-          git add workflow/scripts
-          git diff-index --quiet HEAD \
-            || git commit \
-            -m '🎨  Style R code'
-      - name: Style Python code
-        shell: bash -el {0}
-        run: |
-          black workflow/
-          snakefmt workflow/
-          git add workflow/scripts workflow/rules workflow/Snakefile
-          git diff-index --quiet HEAD \
-            || git commit \
-            -m '🎨  Style Python & Snakemake code 🐍'
+      - name: Format workflow
+        id: format
+        uses: pre-commit/action@v3.0.1
+        continue-on-error: true
+        with:
+          extra_args: --files workflow/Snakefile workflow/rules/*.smk workflow/scripts/*
+      - name: Verify formatting
+        if: steps.format.outcome == 'failure'
+        run: pre-commit run --files workflow/Snakefile workflow/rules/*.smk workflow/scripts/*
+
       - name: Build graphs
         uses: snakemake/snakemake-github-action@v1.24.0
         with:
           directory: .
           snakefile: workflow/Snakefile
           args: "--use-conda --conda-frontend mamba --cores 2 make_graph_figures --configfile config/test.yaml"
+
       - name: Update container file
         uses: snakemake/snakemake-github-action@v1
         with:
@@ -57,12 +50,17 @@ jobs:
 
       - name: Commit
         run: |
+          git add workflow/scripts workflow/rules workflow/Snakefile
+          git diff-index --quiet HEAD \
+            || git commit \
+            -m 'style: 🎨  Style code'
+
           git add figures/graphviz
-          git commit -m "📊 Update graph figures" \
+          git commit -m "chore: 📊 Update graph figures" \
             || echo "No changes in figures/graphviz to commit"
 
           git add Dockerfile
-          git commit -m "🐳 Update Dockerfile" \
+          git commit -m "chore: 🐳 Update Dockerfile" \
             || echo "No changes in Dockerfile to commit"
 
           git push
