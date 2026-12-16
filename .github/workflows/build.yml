@@ -51,17 +51,16 @@ jobs:
       - name: Commit
         run: |
           git add workflow/scripts workflow/rules workflow/Snakefile
-          git diff-index --quiet HEAD \
-            || git commit \
-            -m 'style: 🎨  Style code'
+          git diff --cached --quiet \
+            || git commit -m 'style: 🎨  Style code'
 
           git add figures/graphviz
-          git commit -m "chore: 📊 Update graph figures" \
-            || echo "No changes in figures/graphviz to commit"
+          git diff --cached --quiet \
+            || git commit -m "chore: 📊 Update graph figures"
 
           git add Dockerfile
-          git commit -m "chore: 🐳 Update Dockerfile" \
-            || echo "No changes in Dockerfile to commit"
+          git diff --cached --quiet \
+            || git commit -m "chore: 🐳 Update Dockerfile"
 
           git push
         env:

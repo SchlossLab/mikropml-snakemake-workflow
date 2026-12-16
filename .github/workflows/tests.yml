@@ -26,11 +26,15 @@ jobs:
           args: "--lint"
 
       - name: Run test workflow
-        uses: snakemake/snakemake-github-action@v1.24.0
-        with:
-            directory: tests/tmp
-            snakefile: ../../workflow/Snakefile
-            args: "--forceall --cores 2 --use-conda --conda-frontend mamba --conda-cleanup-pkgs cache  --show-failed-logs --all-temp --configfile ../config/test.yaml"
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -w /github/workspace/tests/tmp \
+            snakemake/snakemake:v7.32.4 \
+            snakemake --snakefile ../../workflow/Snakefile \
+              --forceall --cores 2 --use-conda --conda-frontend mamba \
+              --conda-cleanup-pkgs cache --show-failed-logs \
+              --configfile ../config/test.yaml
 
       - name: Test with pytest
         shell: bash -el {0}

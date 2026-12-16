@@ -3,7 +3,6 @@ import os
 from snakemake.utils import min_version
 import sys
 
-
 min_version("6.12.3")
 
 
@@ -42,7 +41,7 @@ results_types = ["performance", "benchmarks", "sensspec"]
 if find_feature_importance:
     results_types.append("feature-importance")
 # for rule write_graphviz
-smk_path = f"-s {config['smk_path']}" if "smk_path" in config else ""
+smk_path = "-s {}".format(config["smk_path"]) if "smk_path" in config else ""
 
 
 include: "rules/learn.smk"
@@ -54,9 +53,10 @@ include: "rules/example-report.smk"
 report: "report/workflow.rst"
 
 
+# Snakemake 7 adds spaces to f-strings when parsing with Python 3.12.
 rule targets:
     input:
-        f"report_{dataset}.html",
+        "report_{}.html".format(dataset),
 
 
 rule render_report:
@@ -73,6 +73,8 @@ rule render_report:
         html="report_{dataset}.html",
     log:
         "log/{dataset}/render_report.txt",
+    conda:
+        "envs/mikropml.yml"
     params:
         dataset=dataset,
         nseeds=nseeds,
@@ -81,8 +83,6 @@ rule render_report:
         kfold=kfold,
         find_feature_importance=find_feature_importance,
         config_path=config_path,
-    conda:
-        "envs/mikropml.yml"
     script:
         "scripts/report.Rmd"
 
@@ -98,12 +98,12 @@ rule archive:
         ),
         config_path,
     output:
-        f"workflow_{dataset}.zip",
+        "workflow_{}.zip".format(dataset),
     log:
-        f"log/archive_{dataset}.txt",
+        "log/archive_{}.txt".format(dataset),
     conda:
         "envs/smk.yml"
     shell:
         """
-        zip -r {output} {input} 2> {log}
+        zip -r {output} {input} 2>{log}
         """
