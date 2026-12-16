@@ -5,10 +5,12 @@ library(tidyverse)
 
 dat <- read_csv(snakemake@input[["csv"]])
 
-calc_mean_perf <- function(sensspec_dat,
-                           group_var = specificity,
-                           sum_var = sensitivity,
-                           custom_group_vars = NULL) {
+calc_mean_perf <- function(
+  sensspec_dat,
+  group_var = specificity,
+  sum_var = sensitivity,
+  custom_group_vars = NULL
+) {
   specificity <- sensitivity <- sd <- NULL
   dat_round <- sensspec_dat %>%
     dplyr::mutate({{ group_var }} := round({{ group_var }}, 2))
@@ -46,7 +48,8 @@ calc_mean_perf <- function(sensspec_dat,
 
 calc_mean_roc <- function(sensspec_dat, custom_group_vars = NULL) {
   specificity <- sensitivity <- NULL
-  return(calc_mean_perf(sensspec_dat,
+  return(calc_mean_perf(
+    sensspec_dat,
     group_var = specificity,
     sum_var = sensitivity,
     custom_group_vars = custom_group_vars
@@ -79,13 +82,17 @@ plot_mean_roc <- function(dat) {
   specificity <- mean_sensitivity <- lower <- upper <- NULL
   dat %>%
     ggplot2::ggplot(ggplot2::aes(
-      x = specificity, y = mean_sensitivity,
-      ymin = lower, ymax = upper
+      x = specificity,
+      y = mean_sensitivity,
+      ymin = lower,
+      ymax = upper
     )) +
     shared_ggprotos(colorvar = method) +
     ggplot2::geom_abline(
-      intercept = 1, slope = 1,
-      linetype = "dashed", color = "grey50"
+      intercept = 1,
+      slope = 1,
+      linetype = "dashed",
+      color = "grey50"
     ) +
     ggplot2::scale_x_reverse(expand = c(0, 0), limits = c(1.01, -0.01)) +
     ggplot2::labs(x = "Specificity", y = "Mean Sensitivity")
@@ -95,8 +102,10 @@ plot_mean_prc <- function(dat, baseline_precision = NULL) {
   recall <- mean_precision <- lower <- upper <- NULL
   prc_plot <- dat %>%
     ggplot2::ggplot(ggplot2::aes(
-      x = recall, y = mean_precision,
-      ymin = lower, ymax = upper
+      x = recall,
+      y = mean_precision,
+      ymin = lower,
+      ymax = upper
     )) +
     shared_ggprotos(colorvar = method) +
     ggplot2::scale_x_continuous(expand = c(0, 0), limits = c(-0.01, 1.01)) +
@@ -105,7 +114,8 @@ plot_mean_prc <- function(dat, baseline_precision = NULL) {
     prc_plot <- prc_plot +
       ggplot2::geom_hline(
         yintercept = baseline_precision,
-        linetype = "dashed", color = "grey50"
+        linetype = "dashed",
+        color = "grey50"
       )
   }
   return(prc_plot)
