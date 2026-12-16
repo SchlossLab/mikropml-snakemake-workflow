@@ -21,10 +21,10 @@ rule copy_example_figures:
         rulegraph="figures/example/rulegraph.png",
     log:
         "log/copy_example_figures.txt",
-    params:
-        outdir=lambda wildcards, output: os.path.split(output[0])[0],
     conda:
         "../envs/smk.yml"
+    params:
+        outdir=lambda wildcards, output: os.path.split(output[0])[0],
     shell:
         """
         for f in {input.figs}; do
@@ -45,6 +45,8 @@ rule make_example_report:
         doc="report-example.md",
     log:
         "log/example/render_report.txt",
+    conda:
+        "../envs/mikropml.yml"
     params:
         dataset=dataset,
         nseeds=nseeds,
@@ -53,7 +55,5 @@ rule make_example_report:
         kfold=kfold,
         find_feature_importance=find_feature_importance,
         config_path=config_path,
-    conda:
-        "../envs/mikropml.yml"
     script:
         "../scripts/report.Rmd"

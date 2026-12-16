@@ -3,7 +3,6 @@ import os
 from snakemake.utils import min_version
 import sys
 
-
 min_version("6.12.3")
 
 
@@ -73,6 +72,8 @@ rule render_report:
         html="report_{dataset}.html",
     log:
         "log/{dataset}/render_report.txt",
+    conda:
+        "envs/mikropml.yml"
     params:
         dataset=dataset,
         nseeds=nseeds,
@@ -81,8 +82,6 @@ rule render_report:
         kfold=kfold,
         find_feature_importance=find_feature_importance,
         config_path=config_path,
-    conda:
-        "envs/mikropml.yml"
     script:
         "scripts/report.Rmd"
 
@@ -105,5 +104,5 @@ rule archive:
         "envs/smk.yml"
     shell:
         """
-        zip -r {output} {input} 2> {log}
+        zip -r {output} {input} 2>{log}
         """
